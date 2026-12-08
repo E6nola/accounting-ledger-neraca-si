@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Informasi Akuntansi: General Ledger, Neraca Saldo &amp; Laporan Keuangan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312263A'/%3E%3Cpath d='M9 8h14v16H9z' fill='none' stroke='%23FAF8F5' stroke-width='2'/%3E%3Cline x1='16' y1='8' x2='16' y2='24' stroke='%2363B3ED' stroke-width='1.8'/%3E%3Cline x1='9' y1='13' x2='23' y2='13' stroke='%23FAF8F5' stroke-width='1.8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SIA</span>
+        <div>
+          <h1>Sistem Informasi Akuntansi &amp; Buku Besar</h1>
+          <p class="subtitle">Double-Entry General Ledger &bull; Trial Balance &bull; Laba Rugi &amp; Neraca (COA 1xxx–5xxx)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Export CSV</button>
+        <button type="button" id="btn-print-report" class="btn btn-secondary btn-sm">Cetak Laporan</button>
+        <button type="button" id="btn-reset-demo" class="btn btn-ghost btn-sm">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print-only Header -->
+    <div class="print-header">
+      <h2>Laporan Keuangan — Sistem Informasi Akuntansi</h2>
+      <p id="print-date-stamp"></p>
+    </div>
+
+    <!-- Top Financial KPIs -->
+    <section class="kpi-grid" aria-label="Ringkasan Keuangan">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Pendapatan (4xxx)</span>
+        <strong class="kpi-value" id="kpi-revenue">Rp 0</strong>
+        <span class="kpi-meta" id="kpi-tx-count">0 entri jurnal</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Beban (5xxx)</span>
+        <strong class="kpi-value" id="kpi-expense">Rp 0</strong>
+        <span class="kpi-meta">Beban operasional periode berjalan</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Laba Bersih (Net Income)</span>
+        <strong class="kpi-value" id="kpi-net-income">Rp 0</strong>
+        <span class="kpi-meta" id="kpi-margin">Margin bersih 0%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Verifikasi Neraca Saldo</span>
+        <strong class="kpi-value" id="kpi-balance-pill">BALANCED</strong>
+        <span class="kpi-meta" id="kpi-balance-totals">Debit = Kredit</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="subnav no-print" role="tablist" aria-label="Modul Akuntansi">
+      <button type="button" class="tab-btn active" data-tab="jurnal" role="tab" aria-selected="true">Jurnal Umum &amp; Ringkasan</button>
+      <button type="button" class="tab-btn" data-tab="buku-besar" role="tab" aria-selected="false">Buku Besar (General Ledger)</button>
+      <button type="button" class="tab-btn" data-tab="laporan" role="tab" aria-selected="false">Neraca Saldo, Laba Rugi &amp; Neraca</button>
+      <button type="button" class="tab-btn" data-tab="coa" role="tab" aria-selected="false">Chart of Accounts (COA)</button>
+    </nav>
+
+    <!-- TAB 1: JURNAL UMUM & RINGKASAN -->
+    <section id="panel-jurnal" class="tab-panel active">
+      <div class="split-grid">
+        <!-- Double-Entry Journal Posting Form -->
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2>Input Jurnal Umum (Double-Entry)</h2>
+              <p class="muted-text">Setiap transaksi wajib menyeimbangkan sisi Debit dan Kredit.</p>
+            </div>
+            <span id="form-balance-badge" class="status-pill status-ok">Debit = Kredit</span>
+          </div>
+
+          <form id="journal-form" class="journal-form">
+            <div class="form-row">
+              <label for="j-tanggal">Tanggal</label>
+              <input type="date" id="j-tanggal" required />
+            </div>
+            <div class="form-row">
+              <label for="j-keterangan">Keterangan Transaksi</label>
+              <input type="text" id="j-keterangan" placeholder="Contoh: Pembayaran jasa konsultasi sistem ERP" required />
+            </div>
+            <div class="form-row-2">
+              <div class="form-row">
+                <label for="j-debit">Akun Debit</label>
+                <select id="j-debit" required></select>
+              </div>
+              <div class="form-row">
+                <label for="j-kredit">Akun Kredit</label>
+                <select id="j-kredit" required></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="j-nominal">Nominal (IDR)</label>
+              <input type="number" id="j-nominal" min="1000" step="1000" placeholder="1500000" required />
+            </div>
+
+            <div id="form-error" class="error-banner hidden" role="alert"></div>
+
+            <div class="form-actions">
+              <div class="balance-preview">
+                <span>Preview Balance:</span>
+                <strong id="preview-nominal">Rp 0</strong>
+              </div>
+              <button type="submit" id="btn-post-journal" class="btn btn-primary">Posting Jurnal</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Revenue vs Expense SVG Chart + Instant Financial Snapshot -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Analisis Pendapatan vs Beban</h2>
+              <p class="muted-text">Perbandingan pos pendapatan dan beban periode berjalan.</p>
+            </div>
+          </div>
+          <div id="rev-exp-chart" class="svg-chart-wrap"></div>
+          <div class="equation-bar" id="accounting-equation-bar"></div>
+        </div>
+      </div>
+
+      <!-- Journal Register Table -->
+      <div class="card mt-18">
+        <div class="card-header">
+          <div>
+            <h2>Daftar Jurnal Umum</h2>
+            <p class="muted-text">Tersimpan otomatis di browser (<code>localStorage</code>).</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="journal-table">
+            <thead>
+              <tr>
+                <th>No. Ref</th>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Akun Debit</th>
+                <th>Akun Kredit</th>
+                <th class="text-right">Nominal (IDR)</th>
+                <th class="no-print text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="journal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BUKU BESAR (GENERAL LEDGER) -->
+    <section id="panel-buku-besar" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Buku Besar (General Ledger — Running Balance)</h2>
+            <p class="muted-text">Filter mutasi Debit, Kredit, dan saldo berjalan per akun COA.</p>
+          </div>
+          <div class="filter-controls no-print">
+            <label for="ledger-account-filter" class="sr-only">Filter Akun COA</label>
+            <select id="ledger-account-filter"></select>
+          </div>
+        </div>
+        <div id="ledger-container" class="ledger-stack"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NERACA SALDO, LABA RUGI & NERACA -->
+    <section id="panel-laporan" class="tab-panel">
+      <!-- Trial Balance -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Neraca Saldo (Trial Balance)</h2>
+            <p class="muted-text">Verifikasi keseimbangan total saldo Debit dan Kredit seluruh akun.</p>
+          </div>
+          <span id="tb-verify-pill" class="status-pill status-ok">BALANCED: Debit = Kredit</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Akun</th>
+                <th>Kategori</th>
+                <th class="text-right">Debit (IDR)</th>
+                <th class="text-right">Kredit (IDR)</th>
+              </tr>
+            </thead>
+            <tbody id="tb-tbody"></tbody>
+            <tfoot id="tb-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Income Statement & Balance Sheet Cards -->
+      <div class="split-grid mt-18">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Laporan Laba Rugi (Income Statement)</h2>
+              <p class="muted-text">Pendapatan (4xxx) dikurangi Beban Operasional (5xxx).</p>
+            </div>
+          </div>
+          <div id="income-statement-body"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Neraca / Posisi Keuangan (Balance Sheet)</h2>
+              <p class="muted-text">Aset (1xxx) = Kewajiban (2xxx) + Ekuitas (3xxx + Laba Berjalan).</p>
+            </div>
+            <span id="bs-verify-pill" class="status-pill status-ok">Aset = Kewajiban + Ekuitas</span>
+          </div>
+          <div id="balance-sheet-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHART OF ACCOUNTS -->
+    <section id="panel-coa" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bagan Akun Standar (Chart of Accounts 1xxx–5xxx)</h2>
+            <p class="muted-text">Struktur kode akun dan saldo normal sistem akuntansi.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kode Akun</th>
+                <th>Nama Akun</th>
+                <th>Kelompok</th>
+                <th>Saldo Normal</th>
+                <th class="text-right">Saldo Akhir (IDR)</th>
+              </tr>
+            </thead>
+            <tbody id="coa-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="footer-inner">
+      <span>Sistem Informasi Akuntansi &bull; Double-Entry Ledger &amp; Financial Statements</span>
+      <span>Muhammad Sultan Hafidz Herawan (E6nola)</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
