@@ -4,7 +4,6 @@
 
   const STORAGE_KEY = "sia_ledger_entries_v1";
 
-  // Chart of Accounts (1xxx - 5xxx)
   const COA = [
     { code: "1101", name: "Kas", group: "Aset", normal: "Debit" },
     { code: "1102", name: "Bank BCA Operasional", group: "Aset", normal: "Debit" },
@@ -58,33 +57,22 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
-    } catch (_) {
-      // Fallback to default demo entries
-    }
+    } catch (_) {}
     return DEFAULT_ENTRIES.map((e) => ({ ...e }));
   }
 
-  function saveEntries(entries) {
+  function saveEntries(list) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    } catch (_) {
-      // Ignore storage quota errors
-    }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {}
   }
 
   let entries = loadEntries();
 
-  // Compute Ledger, Trial Balance, Income Statement, Balance Sheet
   function computeAccountingModel(journalList) {
     const ledgers = {};
     for (const acc of COA) {
-      ledgers[acc.code] = {
-        ...acc,
-        totalDebit: 0,
-        totalCredit: 0,
-        endingBalance: 0,
-        lines: []
-      };
+      ledgers[acc.code] = { ...acc, totalDebit: 0, totalCredit: 0, endingBalance: 0, lines: [] };
     }
 
     const sorted = [...journalList].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
@@ -98,29 +86,14 @@
       dAcc.totalDebit += amt;
       const dSign = dAcc.normal === "Debit" ? 1 : -1;
       dAcc.endingBalance += amt * dSign;
-      dAcc.lines.push({
-        id: tx.id,
-        date: tx.date,
-        desc: tx.desc,
-        debit: amt,
-        credit: 0,
-        runningBalance: dAcc.endingBalance
-      });
+      dAcc.lines.push({ id: tx.id, date: tx.date, desc: tx.desc, debit: amt, credit: 0, runningBalance: dAcc.endingBalance });
 
       kAcc.totalCredit += amt;
       const kSign = kAcc.normal === "Kredit" ? 1 : -1;
       kAcc.endingBalance += amt * kSign;
-      kAcc.lines.push({
-        id: tx.id,
-        date: tx.date,
-        desc: tx.desc,
-        debit: 0,
-        credit: amt,
-        runningBalance: kAcc.endingBalance
-      });
+      kAcc.lines.push({ id: tx.id, date: tx.date, desc: tx.desc, debit: 0, credit: amt, runningBalance: kAcc.endingBalance });
     }
 
-    // Trial balance columns (net balance placed on normal side, or opposite if negative)
     let tbTotalDebit = 0;
     let tbTotalCredit = 0;
     const trialRows = [];
@@ -180,7 +153,6 @@
     };
   }
 
-  // DOM References
   const els = {
     kpiRevenue: document.getElementById("kpi-revenue"),
     kpiExpense: document.getElementById("kpi-expense"),
@@ -221,43 +193,52 @@
     els.jCredit.innerHTML = optionsHtml;
     els.jDebit.value = "1102";
     els.jCredit.value = "4101";
-
-    els.ledgerFilter.innerHTML =
-      `<option value="ALL">Semua Akun Aktif</option>` + optionsHtml;
+    els.ledgerFilter.innerHTML = `<option value="ALL">Semua Akun Aktif</option>` + optionsHtml;
   }
 
   function renderChart(model) {
     const items = [
-      { label: "Total Pendapatan (4xxx)", value: model.totalRevenue, color: "#1B6B4A" },
-      { label: "Total Beban (5xxx)", value: model.totalExpense, color: "#A62B2B" },
-      { label: "Laba Bersih", value: Math.max(0, model.netIncome), color: "#16587B" }
+      { label: "Total Pendapatan (4xxx)", value: model.totalRevenue, color: "#0f766e" },
+      { label: "Total Beban (5xxx)", value: model.totalExpense, color: "#c2410c" },
+      { label: "Laba Bersih", value: Math.max(0, model.netIncome), color: "#0e3a7a" }
     ];
     const maxVal = Math.max(...items.map((i) => i.value), 1);
-    const width = 540;
-    const padL = 175;
-    const padR = 120;
-    const barW = width - padL - padR;
-    const height = 148;
 
-    const bars = items
-      .map((it, idx) => {
-        const y = 18 + idx * 42;
-        const w = Math.max(4, (it.value / maxVal) * barW);
-        return `<g>
-          <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" fill="#12263A" font-family="Inter, sans-serif">${escapeHtml(it.label)}</text>
-          <rect x="${padL}" y="${y + 3}" width="${w.toFixed(1)}" height="22" rx="4" fill="${it.color}" />
-          <text x="${padL + w + 8}" y="${y + 18}" font-size="12" font-weight="700" fill="#12263A" font-family="monospace">${escapeHtml(formatIDR(it.value))}</text>
-        </g>`;
+    els.revExpChart.innerHTML = items
+      .map((it) => {
+        const pct = Math.max(3, Math.round((it.value / maxVal) * 100));
+        return `
+          <div class="ratio-item">
+            <div class="ratio-head">
+              <span>${escapeHtml(it.label)}</span>
+              <strong>${escapeHtml(formatIDR(it.value))}</strong>
+            </div>
+            <div class="ratio-track">
+              <div class="ratio-fill" style="width:${pct}%;background:${it.color}"></div>
+            </div>
+          </div>
+        `;
       })
       .join("");
 
-    els.revExpChart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width: ${width}px; height: auto;" role="img" aria-label="Grafik Pendapatan vs Beban">${bars}</svg>`;
-
     els.eqBar.innerHTML = `
-      <span><strong>Persamaan Dasar Akuntansi:</strong></span>
-      <span>Aset: <strong>${formatIDR(model.totalAssets)}</strong></span>
-      <span>=</span>
-      <span>Kewajiban (${formatIDR(model.totalLiabilities)}) + Ekuitas &amp; Laba (${formatIDR(model.baseEquity + model.netIncome)})</span>
+      <div class="eq-title">Persamaan Dasar Akuntansi</div>
+      <div class="eq-grid">
+        <div class="eq-box">
+          <span>Total Aset</span>
+          <strong>${formatIDR(model.totalAssets)}</strong>
+        </div>
+        <div class="eq-op">=</div>
+        <div class="eq-box">
+          <span>Kewajiban</span>
+          <strong>${formatIDR(model.totalLiabilities)}</strong>
+        </div>
+        <div class="eq-op">+</div>
+        <div class="eq-box">
+          <span>Ekuitas &amp; Laba</span>
+          <strong>${formatIDR(model.baseEquity + model.netIncome)}</strong>
+        </div>
+      </div>
     `;
   }
 
@@ -295,7 +276,7 @@
         return `<div class="ledger-card">
           <div class="ledger-card-head">
             <span class="ledger-title">${escapeHtml(acc.code)} — ${escapeHtml(acc.name)}</span>
-            <span class="status-pill status-ok">Saldo Normal: ${escapeHtml(acc.normal)} &bull; Akhir: ${formatIDR(acc.endingBalance)}</span>
+            <span class="status-pill status-ok">Saldo Normal: ${escapeHtml(acc.normal)} · Akhir: ${formatIDR(acc.endingBalance)}</span>
           </div>
           <div class="table-scroll" style="border:0;border-radius:0;">
             <table class="data-table">
@@ -318,10 +299,9 @@
   }
 
   function renderStatements(model) {
-    // Trial Balance
     els.tbVerifyPill.className = `status-pill ${model.isTrialBalanced ? "status-ok" : "status-err"}`;
     els.tbVerifyPill.textContent = model.isTrialBalanced
-      ? `BALANCED: ${formatIDR(model.tbTotalDebit)}`
+      ? `BALANCED · ${formatIDR(model.tbTotalDebit)}`
       : "TIDAK SEIMBANG";
 
     els.tbTbody.innerHTML = model.trialRows
@@ -342,7 +322,6 @@
       <td class="num-cell">${formatIDR(model.tbTotalCredit)}</td>
     </tr>`;
 
-    // Income Statement
     const revLines = model.revenues
       .filter((a) => a.endingBalance !== 0)
       .map((a) => `<div class="stmt-line"><span>${escapeHtml(a.code)} ${escapeHtml(a.name)}</span><span class="amt">${formatIDR(a.endingBalance)}</span></div>`)
@@ -369,7 +348,6 @@
       </div>
     `;
 
-    // Balance Sheet
     const assetLines = model.assets
       .filter((a) => a.endingBalance !== 0)
       .map((a) => `<div class="stmt-line"><span>${escapeHtml(a.code)} ${escapeHtml(a.name)}</span><span class="amt">${formatIDR(a.endingBalance)}</span></div>`)
@@ -384,7 +362,7 @@
       .join("");
 
     els.bsVerifyPill.className = `status-pill ${model.isSheetBalanced ? "status-ok" : "status-err"}`;
-    els.bsVerifyPill.textContent = model.isSheetBalanced ? "Aset = Kewajiban + Ekuitas" : "Selisih Neraca";
+    els.bsVerifyPill.textContent = model.isSheetBalanced ? "Seimbang" : "Selisih Neraca";
 
     els.balanceBody.innerHTML = `
       <div class="stmt-group">
@@ -405,17 +383,15 @@
   function renderAll() {
     const model = computeAccountingModel(entries);
 
-    // KPIs
     els.kpiRevenue.textContent = formatIDR(model.totalRevenue);
     els.kpiExpense.textContent = formatIDR(model.totalExpense);
     els.kpiNetIncome.textContent = formatIDR(model.netIncome);
     els.kpiTxCount.textContent = `${entries.length} entri jurnal`;
     const marginPct = model.totalRevenue > 0 ? ((model.netIncome / model.totalRevenue) * 100).toFixed(1) : "0.0";
     els.kpiMargin.textContent = `Margin bersih ${marginPct}%`;
-    els.kpiBalancePill.textContent = model.isTrialBalanced ? "BALANCED" : "UNBALANCED";
-    els.kpiBalanceTotals.textContent = `D ${formatIDR(model.tbTotalDebit)} = K ${formatIDR(model.tbTotalCredit)}`;
+    els.kpiBalancePill.textContent = model.isTrialBalanced ? "NERACA SEIMBANG" : "TIDAK SEIMBANG";
+    els.kpiBalanceTotals.textContent = `Neraca Saldo: Debit ${formatIDR(model.tbTotalDebit)} = Kredit ${formatIDR(model.tbTotalCredit)}`;
 
-    // Journal Table
     els.journalTbody.innerHTML = [...model.sorted]
       .reverse()
       .map((tx) => {
@@ -444,7 +420,6 @@
       });
     });
 
-    // COA Table
     els.coaTbody.innerHTML = COA.map((a) => {
       const bal = model.ledgers[a.code].endingBalance;
       return `<tr>
@@ -469,20 +444,7 @@
     };
     const lines = [header.join(",")];
     for (const tx of entries) {
-      lines.push(
-        [
-          tx.id,
-          tx.date,
-          tx.desc,
-          tx.debit,
-          coaMap[tx.debit]?.name || "",
-          tx.kredit,
-          coaMap[tx.kredit]?.name || "",
-          tx.amount
-        ]
-          .map(esc)
-          .join(",")
-      );
+      lines.push([tx.id, tx.date, tx.desc, tx.debit, coaMap[tx.debit]?.name || "", tx.kredit, coaMap[tx.kredit]?.name || "", tx.amount].map(esc).join(","));
     }
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -538,20 +500,8 @@
         return;
       }
 
-      const nextNum =
-        entries.reduce((max, item) => {
-          const n = Number(String(item.id).replace(/\D/g, "")) || 0;
-          return Math.max(max, n);
-        }, 0) + 1;
-
-      entries.push({
-        id: `JU-${String(nextNum).padStart(3, "0")}`,
-        date,
-        desc,
-        debit,
-        kredit,
-        amount
-      });
+      const nextNum = entries.reduce((max, item) => Math.max(max, Number(String(item.id).replace(/\D/g, "")) || 0), 0) + 1;
+      entries.push({ id: `JU-${String(nextNum).padStart(3, "0")}`, date, desc, debit, kredit, amount });
       saveEntries(entries);
       els.jDesc.value = "";
       els.jAmount.value = "";
