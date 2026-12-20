@@ -1,0 +1,100 @@
+/* SOLAR NOIR v1.0 Design Tokens — Accounting Broadsheet & Tri-Band Ledger */
+
+:root {
+  /* Core Palette (Locked Pure Sunburst Yellow + Architectural Neutrals) */
+  --sn-solar: #F8D028;
+  --sn-solar-ring: #F8B828;
+  --sn-white: #FFFFFF;
+  --sn-ink: #0A0A0A;
+  --sn-stone: #DFE1DD;
+  --sn-stone-soft: #ECEEE9;
+  --sn-hairline: #C6C8C2;
+  --sn-muted: #636560;
+  --sn-dark-surface: #141414;
+  --sn-dark-border: #262626;
+  --sn-dark-muted: #9A9C96;
+
+  /* Tri-Color Status & Critical Destructive Only */
+  --sn-status-active: #F8D028;
+  --sn-status-settled-light: #0A0A0A;
+  --sn-status-settled-noir: #FFFFFF;
+  --sn-destructive-light: #C81E1E;
+  --sn-destructive-noir: #F87171;
+
+  /* Adaptive Brand Accent Tokens */
+  --accent-primary: var(--sn-solar);
+  --accent-ring: var(--sn-solar-ring);
+  --accent-on: var(--sn-ink);
+
+  /* Surface Defaults (Light Editorial Broadsheet) */
+  --surface-bg: var(--sn-white);
+  --surface-panel: var(--sn-stone-soft);
+  --surface-quote: var(--sn-stone);
+  --surface-fg: var(--sn-ink);
+  --surface-muted: var(--sn-muted);
+  --surface-border: var(--sn-hairline);
+
+  /* Typography */
+  --font-display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  --font-ui: "Jost", "Futura", system-ui, -apple-system, sans-serif;
+
+  /* Golden Scale (Desktop 1.618 / Mobile 1.25-1.333, 16px Body Floor) */
+  --text-hero-num: clamp(2.125rem, 3.6vw, 4rem);
+  --text-h1: clamp(1.75rem, 2.5vw, 2.5rem);
+  --text-h2: clamp(1.375rem, 1.8vw, 1.75rem);
+  --text-h3: clamp(1.0625rem, 1.25vw, 1.25rem);
+  --text-body: 1rem;
+  --text-ui-label: 0.75rem;
+  --text-ui-micro: 0.6875rem;
+  --lh-body: 1.58;
+  --measure-prose: 65ch;
+
+  /* Tracking */
+  --tracking-display: -0.025em;
+  --tracking-ui: 0.13em;
+  --tracking-micro: 0.11em;
+
+  /* Radius Polarity: Sharp 0px vs Sculptural 24px / 9999px */
+  --radius-sharp: 0px;
+  --radius-sheet-top: 24px 24px 0 0;
+  --radius-pill: 9999px;
+
+  /* Strict 8-Point Grid Spacing (4px micro exception only) */
+  --space-micro: 4px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* Editorial Motion Contract (Liveliness: MOTION 1) */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 100ms;
+  --duration-snap: 140ms;
+  --duration-toggle: 180ms;
+}
+
+[data-surface="light"] {
+  --surface-bg: var(--sn-white);
+  --surface-panel: var(--sn-stone-soft);
+  --surface-fg: var(--sn-ink);
+  --surface-muted: var(--sn-muted);
+  --surface-border: var(--sn-hairline);
+}
+
+[data-surface="noir"] {
+  --surface-bg: var(--sn-ink);
+  --surface-panel: var(--sn-dark-surface);
+  --surface-fg: var(--sn-white);
+  --surface-muted: var(--sn-dark-muted);
+  --surface-border: var(--sn-dark-border);
+}
+
+[data-surface="solar"] {
+  --surface-bg: var(--accent-primary);
+  --surface-panel: var(--accent-ring);
+  --surface-fg: var(--accent-on);
+  --surface-muted: rgba(10, 10, 10, 0.72);
+  --surface-border: rgba(10, 10, 10, 0.24);
+}
