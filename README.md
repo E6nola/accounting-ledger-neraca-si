@@ -1,5 +1,8 @@
 # Sistem Informasi Akuntansi: General Ledger, Trial Balance & Financial Statements
 
+![accounting-ledger-neraca-si preview](assets/preview.png)
+
+
 A self-contained double-entry Accounting Information System (SIA) web application covering Journal Entry posting, General Ledger (`Buku Besar`) running balances, Trial Balance (`Neraca Saldo`) verification, Income Statement (`Laba Rugi`), Balance Sheet (`Neraca`), and Chart of Accounts (`COA 1xxx–5xxx`).
 
 **Live Demo:** [https://e6nola.github.io/accounting-ledger-neraca-si/](https://e6nola.github.io/accounting-ledger-neraca-si/)
