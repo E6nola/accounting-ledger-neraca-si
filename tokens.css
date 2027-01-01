@@ -1,32 +1,30 @@
-/* SOLAR NOIR v1.0 Design Tokens — Accounting Broadsheet & Tri-Band Ledger */
-
 :root {
-  /* Core Palette (Locked Pure Sunburst Yellow + Architectural Neutrals) */
-  --sn-solar: #F8D028;
-  --sn-solar-ring: #F8B828;
+  
+  --sn-solar: #1D1D1F;
+  --sn-solar-ring: #EAEAEF;
   --sn-white: #FFFFFF;
-  --sn-ink: #0A0A0A;
-  --sn-stone: #DFE1DD;
-  --sn-stone-soft: #ECEEE9;
-  --sn-hairline: #C6C8C2;
-  --sn-muted: #636560;
-  --sn-dark-surface: #141414;
-  --sn-dark-border: #262626;
-  --sn-dark-muted: #9A9C96;
+  --sn-ink: #1D1D1F;
+  --sn-stone: #EFEFF2;
+  --sn-stone-soft: #F5F5F7;
+  --sn-hairline: #E8E8EC;
+  --sn-muted: #6E6E73;
+  --sn-dark-surface: #2C2C2E;
+  --sn-dark-border: #3A3A3C;
+  --sn-dark-muted: #A1A1A6;
 
-  /* Tri-Color Status & Critical Destructive Only */
-  --sn-status-active: #F8D028;
+  
+  --sn-status-active: #1D1D1F;
   --sn-status-settled-light: #0A0A0A;
   --sn-status-settled-noir: #FFFFFF;
-  --sn-destructive-light: #C81E1E;
+  --sn-destructive-light: #D92D20;
   --sn-destructive-noir: #F87171;
 
-  /* Adaptive Brand Accent Tokens */
+  
   --accent-primary: var(--sn-solar);
   --accent-ring: var(--sn-solar-ring);
-  --accent-on: var(--sn-ink);
+  --accent-on: #FFFFFF;
 
-  /* Surface Defaults (Light Editorial Broadsheet) */
+  
   --surface-bg: var(--sn-white);
   --surface-panel: var(--sn-stone-soft);
   --surface-quote: var(--sn-stone);
@@ -34,11 +32,11 @@
   --surface-muted: var(--sn-muted);
   --surface-border: var(--sn-hairline);
 
-  /* Typography */
-  --font-display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
-  --font-ui: "Jost", "Futura", system-ui, -apple-system, sans-serif;
+  
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-ui: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Golden Scale (Desktop 1.618 / Mobile 1.25-1.333, 16px Body Floor) */
+  
   --text-hero-num: clamp(2.125rem, 3.6vw, 4rem);
   --text-h1: clamp(1.75rem, 2.5vw, 2.5rem);
   --text-h2: clamp(1.375rem, 1.8vw, 1.75rem);
@@ -49,17 +47,17 @@
   --lh-body: 1.58;
   --measure-prose: 65ch;
 
-  /* Tracking */
+  
   --tracking-display: -0.025em;
   --tracking-ui: 0.13em;
   --tracking-micro: 0.11em;
 
-  /* Radius Polarity: Sharp 0px vs Sculptural 24px / 9999px */
-  --radius-sharp: 0px;
+  
+  Npx;
   --radius-sheet-top: 24px 24px 0 0;
   --radius-pill: 9999px;
 
-  /* Strict 8-Point Grid Spacing (4px micro exception only) */
+  
   --space-micro: 4px;
   --space-1: 8px;
   --space-2: 16px;
@@ -68,7 +66,7 @@
   --space-6: 48px;
   --space-8: 64px;
 
-  /* Editorial Motion Contract (Liveliness: MOTION 1) */
+  
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-press: 100ms;
   --duration-snap: 140ms;
